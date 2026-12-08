@@ -17,8 +17,9 @@ export const THREAD_STATUSES = [
 export type ThreadStatus = (typeof THREAD_STATUSES)[number];
 
 /**
- * Where status data came from. Only `fixture` and `none` exist in this
- * milestone; the others are reserved for the backends named in PLAN.md §3.
+ * Where status data came from. `fixture`, `none` and `export` (an
+ * owner-selected snapshot file, snapshot.ts) are implemented; `disposable`
+ * and `native` are reserved for the backends named in PLAN.md §3.
  */
 export const STATUS_SOURCES = ["fixture", "none", "disposable", "export", "native"] as const;
 export type StatusSource = (typeof STATUS_SOURCES)[number];

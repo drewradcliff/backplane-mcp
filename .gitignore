@@ -1,3 +1,7 @@
 node_modules/
 dist/
 *.log
+# Real status snapshots and allowlists are owner-local; never commit them.
+*.snapshot.json
+snapshot.json
+allow.json

@@ -5,13 +5,23 @@
  */
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { test } from "node:test";
+import { dirname } from "node:path";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { FIXTURE_PRIVATE_MARKER } from "../src/fixtures.js";
 import type { ListProjectsResult, ListThreadsResult } from "../src/types.js";
+import {
+  SNAPSHOT_ALLOWLIST,
+  SNAPSHOT_OBSERVED_AT,
+  removeTempFiles,
+  syntheticSnapshot,
+  writeTempFile,
+} from "./helpers.js";
+
+after(removeTempFiles);
 
 const ENTRY = fileURLToPath(new URL("../src/index.js", import.meta.url));
 
@@ -78,6 +88,45 @@ test("stdio --demo: lists tools, projects and threads; answers running / waiting
     const all = JSON.stringify([projectsResult, threadsResult, page1, page2, denied]);
     assert.ok(!all.includes(FIXTURE_PRIVATE_MARKER));
     assert.ok(!all.includes("hidden-01"));
+  });
+});
+
+test("stdio --config --snapshot: serves a temp snapshot as a labelled, non-live export", { timeout: 30_000 }, async () => {
+  const allow = await writeTempFile("allow.json", { allowedProjects: SNAPSHOT_ALLOWLIST });
+  const snapshot = await writeTempFile("snapshot.json", syntheticSnapshot());
+
+  await withServer(["--config", allow, "--snapshot", snapshot], async (client) => {
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map((t) => t.name).sort(), ["list_projects", "list_threads"]);
+
+    const projectsResult = await call(client, "list_projects", {});
+    assert.notEqual(projectsResult.isError, true);
+    const projects = projectsResult.structuredContent as ListProjectsResult;
+    assert.equal(projects.source, "export");
+    assert.equal(projects.synthetic, false);
+    assert.equal(projects.as_of, SNAPSHOT_OBSERVED_AT);
+    assert.deepEqual(
+      projects.projects.map((p) => p.id),
+      ["snap-led"],
+    );
+
+    const threadsResult = await call(client, "list_threads", { project_id: "snap-led" });
+    assert.notEqual(threadsResult.isError, true);
+    const threads = threadsResult.structuredContent as ListThreadsResult;
+    assert.equal(threads.threads.find((t) => t.id === "led-01")?.status, "ready_for_review");
+    const first = threadsResult.content[0];
+    assert.ok(first && first.type === "text");
+    assert.match(first.text, /SNAPSHOT, not live/);
+    assert.ok(first.text.includes(`observed at ${SNAPSHOT_OBSERVED_AT}`));
+
+    const unapproved = await call(client, "list_threads", { project_id: "snap-unapproved" });
+    const missing = await call(client, "list_threads", { project_id: "no-such-project" });
+    assert.equal(unapproved.isError, true);
+    assert.equal(JSON.stringify(unapproved), JSON.stringify(missing));
+
+    const all = JSON.stringify([projectsResult, threadsResult, unapproved]);
+    assert.ok(!all.includes("unapproved-01"));
+    assert.ok(!all.includes(dirname(snapshot)), "snapshot path never appears in output");
   });
 });
 

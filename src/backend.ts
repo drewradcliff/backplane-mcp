@@ -7,8 +7,9 @@
  * ...); they are never copied to output. All values are treated as untrusted
  * and re-validated at runtime even though they are typed here.
  *
- * This milestone ships only FixtureBackend (fixtures.ts) and NullBackend.
- * A future adapter (PLAN.md Path B or C) implements the same interface.
+ * Implemented: FixtureBackend (fixtures.ts), NullBackend, and SnapshotBackend
+ * (snapshot.ts, PLAN.md Path C). A future Path B adapter implements the same
+ * interface.
  */
 import type { BackendErrorCode, SourceInfo } from "./types.js";
 
