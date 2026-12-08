@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Read-only, local stdio MCP server exposing Backplane project/thread status (synthetic fixtures only in this milestone).",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
