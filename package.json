@@ -1,7 +1,7 @@
 {
   "name": "backplane-mcp",
   "version": "0.1.0",
-  "description": "Read-only, local stdio MCP server exposing Backplane project/thread status (synthetic fixtures only in this milestone).",
+  "description": "Read-only, local stdio MCP server exposing Backplane project/thread status from scoped live reads, snapshots or synthetic fixtures.",
   "private": true,
   "license": "MIT",
   "type": "module",

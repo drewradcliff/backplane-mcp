@@ -8,8 +8,7 @@
  * and re-validated at runtime even though they are typed here.
  *
  * Implemented: FixtureBackend (fixtures.ts), NullBackend, and SnapshotBackend
- * (snapshot.ts, PLAN.md Path C). A future Path B adapter implements the same
- * interface.
+ * (snapshot.ts, PLAN.md Path C), plus LiveBackend (live.ts, Path B).
  */
 import type { BackendErrorCode, SourceInfo } from "./types.js";
 
@@ -17,6 +16,7 @@ export type RawProject = {
   id: string;
   title?: string;
   threadCount?: number;
+  running?: number;
   openAsks?: number;
   /** Epoch milliseconds or an ISO 8601 string. */
   updatedAt?: number | string;

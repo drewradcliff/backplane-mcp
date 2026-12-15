@@ -134,7 +134,7 @@ export async function listThreads(
   const visible: ThreadSummary[] = [];
   for (const record of owned) {
     if (seen.has(record.id)) continue;
-    const summary = toThreadSummary(record, ownedIds);
+    const summary = toThreadSummary(record, ownedIds, info.source);
     if (summary === null) continue;
     seen.add(summary.id);
     visible.push(summary);

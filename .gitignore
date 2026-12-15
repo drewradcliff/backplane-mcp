@@ -5,3 +5,6 @@ dist/
 *.snapshot.json
 snapshot.json
 allow.json
+# Keep local status credentials outside the repo.
+status.token
+.env

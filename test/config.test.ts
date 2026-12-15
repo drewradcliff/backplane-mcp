@@ -8,7 +8,7 @@ import { removeTempFiles, writeTempFile } from "./helpers.js";
 after(removeTempFiles);
 
 test("default: no demo, empty allowlist, no snapshot", async () => {
-  assert.deepEqual(await loadConfig([]), { demo: false, allowedProjects: [], snapshotPath: null });
+  assert.deepEqual(await loadConfig([]), { demo: false, live: false, allowedProjects: [], snapshotPath: null });
 });
 
 test("--demo enables fixtures with the demo allowlist only", async () => {
@@ -65,6 +65,7 @@ test("--snapshot with --config resolves relative and absolute paths", async () =
   const allow = await writeTempFile("allow.json", { allowedProjects: ["snap-led"] });
   assert.deepEqual(await loadConfig(["--config", allow, "--snapshot", "snap.json"]), {
     demo: false,
+    live: false,
     allowedProjects: ["snap-led"],
     snapshotPath: resolve("snap.json"),
   });

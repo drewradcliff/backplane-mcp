@@ -7,6 +7,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { NullBackend, type StatusBackend } from "./backend.js";
 import { ConfigError, loadConfig } from "./config.js";
 import { FixtureBackend } from "./fixtures.js";
+import { LiveBackend } from "./live.js";
 import { ProjectAllowlist } from "./policy.js";
 import { createServer } from "./server.js";
 import { SnapshotBackend, SnapshotError } from "./snapshot.js";
@@ -17,7 +18,10 @@ async function main(): Promise<void> {
 
   let backend: StatusBackend;
   let banner: string;
-  if (config.snapshotPath !== null) {
+  if (config.live) {
+    backend = await LiveBackend.load(process.env);
+    banner = `live mode, scoped status only, ${allowlist.size} project(s) allowlisted.`;
+  } else if (config.snapshotPath !== null) {
     const snapshot = await SnapshotBackend.load(config.snapshotPath);
     const present = snapshot.projectIds.filter((id) => allowlist.has(id)).length;
     backend = snapshot;

@@ -29,7 +29,7 @@ export const listThreadsInputShape = {
 const sourceShape = {
   source: z
     .enum(STATUS_SOURCES)
-    .describe("Where the data came from. 'fixture' is synthetic demo data; 'export' is an owner-exported snapshot, not live."),
+    .describe("Where the data came from. 'native' is live scoped status; 'fixture' is synthetic demo data; 'export' is an owner-exported snapshot, not live."),
   synthetic: z.boolean().describe("True if the data is synthetic and describes no real project."),
   as_of: z.string().nullable().describe("When the backend data was captured (ISO 8601)."),
   baseline: z.string().describe("Upstream baseline the data shapes follow."),
@@ -45,6 +45,7 @@ export const listProjectsOutputShape = {
       id: z.string(),
       title: z.string(),
       thread_count: nullableCount,
+      running: z.number().int().nonnegative().optional().describe("Running threads reported by the live hub."),
       open_asks: nullableCount,
       updated_at: nullableString,
     }),

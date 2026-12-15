@@ -17,9 +17,8 @@ export const THREAD_STATUSES = [
 export type ThreadStatus = (typeof THREAD_STATUSES)[number];
 
 /**
- * Where status data came from. `fixture`, `none` and `export` (an
- * owner-selected snapshot file, snapshot.ts) are implemented; `disposable`
- * and `native` are reserved for the backends named in PLAN.md §3.
+ * `native` is the live status API. `export` is an owner-selected snapshot.
+ * `disposable` remains reserved.
  */
 export const STATUS_SOURCES = ["fixture", "none", "disposable", "export", "native"] as const;
 export type StatusSource = (typeof STATUS_SOURCES)[number];
@@ -38,6 +37,7 @@ export type ProjectSummary = {
   id: string;
   title: string;
   thread_count: number | null;
+  running?: number;
   open_asks: number | null;
   updated_at: string | null;
 };
@@ -66,5 +66,5 @@ export type ListThreadsResult = SourceInfo & {
   next_cursor: string | null;
 };
 
-export type BackendErrorCode = "hub_unreachable" | "timeout" | "unsupported_build";
-export type ErrorCode = "not_found" | "invalid_cursor" | "backend_error" | BackendErrorCode;
+export type BackendErrorCode = "backend_error" | "permission_denied" | "not_found" | "hub_unreachable" | "timeout" | "unsupported_build";
+export type ErrorCode = "invalid_cursor" | BackendErrorCode;
