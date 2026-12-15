@@ -101,10 +101,12 @@ export type UntrustedRecord = Readonly<Record<string, unknown>>;
 export function toProjectSummary(raw: UntrustedRecord): ProjectSummary | null {
   const id = safeId(raw.id);
   if (id === null) return null;
+  const running = safeCount(raw.running);
   return {
     id,
     title: safeText(raw.title, LIMITS.maxTitleLength) ?? "(untitled)",
     thread_count: safeCount(raw.threadCount),
+    ...(running !== null ? { running } : {}),
     open_asks: safeCount(raw.openAsks),
     updated_at: safeTimestamp(raw.updatedAt),
   };
@@ -114,13 +116,17 @@ export function toProjectSummary(raw: UntrustedRecord): ProjectSummary | null {
  * @param sameProjectIds ids of all threads verified to belong to the same
  *   project; `parent_id` is only exposed if it refers to one of them.
  */
-export function toThreadSummary(raw: UntrustedRecord, sameProjectIds: ReadonlySet<string>): ThreadSummary | null {
+export function toThreadSummary(
+  raw: UntrustedRecord,
+  sameProjectIds: ReadonlySet<string>,
+  source: SourceInfo["source"],
+): ThreadSummary | null {
   const id = safeId(raw.id);
   if (id === null) return null;
   const rawStatus = safeText(raw.status, LIMITS.maxRawValueLength);
   const rawState = safeText(raw.state, LIMITS.maxRawValueLength);
   const openAsks = safeCount(raw.openAsks);
-  const { status, reason } = normalizeStatus(rawStatus, rawState, openAsks ?? 0);
+  const { status, reason } = normalizeStatus(rawStatus, rawState, openAsks ?? 0, source);
   const parentId = safeId(raw.parentId);
   return {
     id,

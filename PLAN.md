@@ -1,5 +1,7 @@
 # External Backplane MCP server: engineering plan
 
+> Historical plan. The [live adapter](README.md#live-status) now implements Path B using Backplane’s scoped status API. The current MCP surface has two read-only tools.
+
 **Baseline:** Backplane [`v0.16.5`](https://github.com/BackplaneWorks/Backplane/tree/v0.16.5), tag reference `712ce4e351d688437a418d0935aeb6c68e296f86`. "Documented" below means read in the public docs at that tag, not executed. No bridge was installed, no hub was paired, and nothing was sent upstream. Drafted in Claude Code with Fable 5.2 at high effort and checked against the pinned public sources.
 
 ## 1. Recommendation

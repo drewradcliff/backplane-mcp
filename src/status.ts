@@ -1,9 +1,9 @@
 /**
- * Status normalization (PLAN.md §4). `status` wins over `state` when present.
+ * Status normalization (PLAN.md §4). Exports and fixtures prefer a present status.
  * `idle` is never promoted to completion: only `status: finished` yields
  * `ready_for_review`.
  */
-import type { ThreadStatus } from "./types.js";
+import type { StatusSource, ThreadStatus } from "./types.js";
 
 const BY_STATUS: ReadonlyMap<string, ThreadStatus> = new Map([
   ["active", "running"],
@@ -34,7 +34,18 @@ export function normalizeStatus(
   rawStatus: string | null,
   rawState: string | null,
   openAsks: number,
+  source?: StatusSource,
 ): NormalizedStatus {
+  // Live state comes from the turn and open asks. The sidebar signal is
+  // computed separately and may still describe an earlier turn.
+  if (source === "native") {
+    if (rawState === "failed") return { status: "failed", reason: "state=failed" };
+    if (rawState === "asking") return { status: "waiting_for_user", reason: "state=asking" };
+    if (rawState === "working" && openAsks === 0 &&
+        (rawStatus === "inactive" || rawStatus === "settled" || rawStatus === "finished")) {
+      return { status: "running", reason: "state=working" };
+    }
+  }
   let base: NormalizedStatus;
   if (rawStatus !== null) {
     const mapped = BY_STATUS.get(rawStatus);
